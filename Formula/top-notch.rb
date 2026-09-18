@@ -13,6 +13,6 @@ class TopNotch < Formula
   end
 
   test do
-    system "#{bin}/top-notch"
+    system bin/"top-notch"
   end
 end

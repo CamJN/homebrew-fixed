@@ -1,6 +1,6 @@
 tap "camjn/fixed", "https://github.com/CamJN/homebrew-fixed"
 if ENV["HOMEBREW_PHYSICAL_PROCESSOR"] == "arm64"
-tap "openai/tools", "https://github.com/openai/homebrew-tools"
+  tap "openai/tools", "https://github.com/openai/homebrew-tools"
 end
 tap "getargv/tap", "https://github.com/getargv/homebrew-tap"
 tap "oven-sh/bun"
@@ -114,14 +114,14 @@ brew "xz"
 brew "yt-dlp"
 
 if ENV["HOMEBREW_PHYSICAL_PROCESSOR"] == "arm64"
-mas "1Blocker", id: 1365531024
-mas "Keynote", id: 361285480
-mas "Numbers", id: 361304891
-mas "Pages", id: 361309726
-mas "Pixelmator Pro", id: 1289583905
-mas "Reeder", id: 1529448980
-mas "Xcode", id: 497799835
-# mas "Apple Configurator 2", id: 1037126344
+  mas "1Blocker", id: 1365531024
+  mas "Keynote", id: 361285480
+  mas "Numbers", id: 361304891
+  mas "Pages", id: 361309726
+  mas "Pixelmator Pro", id: 1289583905
+  mas "Reeder", id: 1529448980
+  mas "Xcode", id: 497799835
+  # mas "Apple Configurator 2", id: 1037126344
 end
 
 cask_args appdir: "/Applications", language: "en-CA"

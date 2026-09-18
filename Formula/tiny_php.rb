@@ -6,7 +6,7 @@ class TinyPhp < Formula
   url Formula["php"].stable.url
   Formula["php"].stable.mirrors.each do
     # RUBOCOP: Disabled because homebrew is stupid
-    mirror it # rubocop:disable FormulaAudit/Urls,Style/DisableCopsWithinSourceCodeDirective
+    mirror it # rubocop:disable FormulaAudit/Urls
   end
   sha256 Formula["php"].stable.checksum.hexdigest
   license Formula["php"].license
@@ -39,27 +39,28 @@ class TinyPhp < Formula
   depends_on "unixodbc"
   depends_on "gd" => :recommended
   depends_on "freetds" => :optional
-  depends_on "openldap" => :optional
   depends_on "icu4c@78" => :optional
+  depends_on "openldap" => :optional
 
   uses_from_macos "cyrus-sasl" => :build
   uses_from_macos "bzip2"
   uses_from_macos "curl"
-  uses_from_macos "httpd"
+  # RUBOCOP: The whole point is to not use the insecure homebrew httpd
+  uses_from_macos "httpd" # rubocop:disable FormulaAudit/UsesFromMacos
   uses_from_macos "libedit"
   uses_from_macos "libffi"
   uses_from_macos "libxml2"
   uses_from_macos "libxslt"
   uses_from_macos "sqlite"
   # RUBOCOP: Disabled because homebrew is stupid
-  uses_from_macos "tidy-html5", since: :tahoe # rubocop:disable FormulaAudit/UsesFromMacos,Style/DisableCopsWithinSourceCodeDirective
+  uses_from_macos "tidy-html5", since: :tahoe # rubocop:disable FormulaAudit/UsesFromMacos
   uses_from_macos "zlib"
 
   on_macos do
     # PHP build system incorrectly links system libraries
     # see https://github.com/php/php-src/issues/10680
-    patch :DATA
     depends_on "gettext"
+    patch :DATA
   end
 
   on_linux do
@@ -71,7 +72,9 @@ class TinyPhp < Formula
   # deny_network_access! [:build, :postinstall] # fake_apxs needs network access
 
   def install
-    system "./buildconf", "--force" if build.head? # buildconf was required due to system library linking bug patch, if there are problems remove the `if build.head?`
+    # buildconf is required due to system library linking bug patch
+    # if there are problems remove the `if build.head?` below
+    system "./buildconf", "--force" if build.head?
 
     inreplace "configure" do |s|
       s.gsub! "$APXS_HTTPD -V 2>/dev/null | grep 'threaded:.*yes' >/dev/null 2>&1",
@@ -117,7 +120,6 @@ class TinyPhp < Formula
 
       # Each extension needs a direct reference to the sdk path or it won't find the headers
       headers_path = "=#{sdk_path}/usr"
-      # gettext_path = "=#{formula_opt_prefix("gettext")}"
       tidy_path = (MacOS.version >= :tahoe) ? headers_path : "=#{formula_opt_prefix("tidy-html5")}"
     else
       ENV["BZIP_DIR"] = formula_opt_prefix("bzip2")
@@ -152,15 +154,15 @@ class TinyPhp < Formula
       --enable-sysvmsg
       --enable-sysvsem
       --enable-sysvshm
-      --with-apxs2=#{Formula["fakeapxs"].opt_bin}/fakeapxs
+      --with-apxs2=#{formula_opt_bin("fakeapxs")}/fakeapxs
       --with-bz2#{headers_path}
       --with-curl
       --with-external-pcre
       --with-ffi
       --with-fpm-user=#{fpm_user}
       --with-fpm-group=#{fpm_group}
-      --with-gettext=#{Formula["gettext"].opt_prefix}
-      --with-gmp=#{Formula["gmp"].opt_prefix}
+      --with-gettext=#{formula_opt_prefix("gettext")}
+      --with-gmp=#{formula_opt_prefix("gmp")}
       --with-iconv#{headers_path}
       --with-layout=GNU
       --with-libedit
@@ -170,14 +172,14 @@ class TinyPhp < Formula
       --with-mysqli=mysqlnd
       --with-ndbm#{headers_path}
       --with-openssl
-      --with-password-argon2=#{Formula["argon2"].opt_prefix}
+      --with-password-argon2=#{formula_opt_prefix("argon2")}
       --with-pdo-mysql=mysqlnd
-      --with-pdo-odbc=unixODBC,#{Formula["unixodbc"].opt_prefix}
-      --with-pdo-pgsql=#{Formula["libpq"].opt_prefix}
+      --with-pdo-odbc=unixODBC,#{formula_opt_prefix("unixodbc")}
+      --with-pdo-pgsql=#{formula_opt_prefix("libpq")}
       --with-pdo-sqlite
-      --with-pgsql=#{Formula["libpq"].opt_prefix}
+      --with-pgsql=#{formula_opt_prefix("libpq")}
       --with-pic
-      --with-snmp=#{Formula["net-snmp"].opt_prefix}
+      --with-snmp=#{formula_opt_prefix("net-snmp")}
       --with-sodium
       --with-sqlite3
       --with-tidy#{tidy_path}
@@ -186,14 +188,10 @@ class TinyPhp < Formula
       --with-zip
       --with-zlib
     ]
-    args << "--with-ldap=#{Formula["openldap"].opt_prefix}" if build.with? "openldap"
-    args << "--with-pdo-dblib=#{Formula["freetds"].opt_prefix}" if build.with? "freetds"
+    args << "--with-ldap=#{formula_opt_prefix("openldap")}" if build.with? "openldap"
+    args << "--with-pdo-dblib=#{formula_opt_prefix("freetds")}" if build.with? "freetds"
+    args << (build.with?("icu4c@78") ? "--enable-intl" : "--disable-intl")
 
-    if build.with? "icu4c@78"
-      args << "--enable-intl"
-    else
-      args << "--disable-intl"
-    end
     if build.with? "gd"
       args << "--enable-gd"
       args << "--with-external-gd"
@@ -245,74 +243,17 @@ class TinyPhp < Formula
     end
   end
 
-  def post_install
-    pear_prefix = pkgshare/"pear"
-    pear_files = %W[
-      #{pear_prefix}/.depdblock
-      #{pear_prefix}/.filemap
-      #{pear_prefix}/.depdb
-      #{pear_prefix}/.lock
-    ]
+  post_install_steps do
+    configure_php
 
-    %W[
-      #{pear_prefix}/.channels
-      #{pear_prefix}/.channels/.alias
-    ].each do |f|
-      chmod 0755, f
-      pear_files.concat(Dir["#{f}/*"])
+    # Homebrew's configure_php creates ext-opcache.ini and enables opcache,
+    # but the php formula does not ship opcache.so.
+    if_path_exists "php/{{version.major_minor}}/conf.d/ext-opcache.ini", base: :etc do
+      inreplace "php/{{version.major_minor}}/conf.d/ext-opcache.ini",
+                /^\s*zend_extension\s*=.*$/,
+                ";\\0",
+                base: :etc
     end
-
-    chmod 0644, pear_files
-
-    # Custom location for extensions installed via pecl
-    pecl_path = HOMEBREW_PREFIX/"lib/php/pecl"
-    pecl_path.mkpath
-    ln_s pecl_path, prefix/"pecl" unless (prefix/"pecl").exist?
-    extension_dir = Utils.safe_popen_read(bin/"php-config", "--extension-dir").chomp
-    php_basename = File.basename(extension_dir)
-    (pecl_path/php_basename).mkpath
-
-    # fix pear config to install outside cellar
-    pear_dir = versioned_formula? ? "pear@#{version.major_minor}" : "pear"
-    pear_path = HOMEBREW_PREFIX/"share"/pear_dir
-    cp_r pkgshare/"pear/.", pear_path
-    {
-      "php_ini"  => etc/"php/#{version.major_minor}/php.ini",
-      "php_dir"  => pear_path,
-      "doc_dir"  => pear_path/"doc",
-      "ext_dir"  => pecl_path/php_basename,
-      "bin_dir"  => opt_bin,
-      "data_dir" => pear_path/"data",
-      "cfg_dir"  => pear_path/"cfg",
-      "www_dir"  => pear_path/"htdocs",
-      "man_dir"  => HOMEBREW_PREFIX/"share/man",
-      "test_dir" => pear_path/"test",
-      "php_bin"  => opt_bin/"php",
-    }.each do |key, value|
-      value.mkpath if /(?<!bin|man)_dir$/.match?(key)
-      system bin/"pear", "config-set", key, value, "system"
-    end
-
-    system bin/"pear", "update-channels"
-
-    # added by cam, extensions don't exist
-    php_ext_dir = opt_prefix/"lib/php"/php_basename
-    %w[
-      opcache
-    ].each do |e|
-      ext_config_path = etc/"php/#{version.major_minor}/conf.d/ext-#{e}.ini"
-      extension_type = (e == "opcache") ? "zend_extension" : "extension"
-      if ext_config_path.exist?
-        inreplace ext_config_path,
-          /#{extension_type}=.*$/, ";#{extension_type}=#{php_ext_dir}/#{e}.so"
-      else
-        ext_config_path.write <<~INI
-          [#{e}]
-          ;#{extension_type}="#{php_ext_dir}/#{e}.so"
-        INI
-      end
-    end
-    # end added by cam
   end
 
   def identity?
@@ -434,23 +375,23 @@ class TinyPhp < Formula
     PHP
 
     main_config = <<~EOS
-        Listen #{port}
-        ServerName localhost:#{port}
-        DocumentRoot "#{testpath}"
-        ErrorLog "#{testpath}/httpd-error.log"
-        ServerRoot "/usr"
-        PidFile "#{testpath}/httpd.pid"
-        Mutex file:#{testpath} default
-        LoadModule authz_core_module libexec/apache2/mod_authz_core.so
-        LoadModule unixd_module libexec/apache2/mod_unixd.so
-        LoadModule dir_module libexec/apache2/mod_dir.so
-        DirectoryIndex index.php
+      Listen #{port}
+      ServerName localhost:#{port}
+      DocumentRoot "#{testpath}"
+      ErrorLog "#{testpath}/httpd-error.log"
+      ServerRoot "/usr"
+      PidFile "#{testpath}/httpd.pid"
+      Mutex file:#{testpath} default
+      LoadModule authz_core_module libexec/apache2/mod_authz_core.so
+      LoadModule unixd_module libexec/apache2/mod_unixd.so
+      LoadModule dir_module libexec/apache2/mod_dir.so
+      DirectoryIndex index.php
     EOS
 
     (testpath/"httpd.conf").write <<~EOS
       #{main_config}
-        LoadModule mpm_prefork_module libexec/apache2/mod_mpm_prefork.so
-        LoadModule php_module #{lib}/httpd/modules/libphp.so "#{identity}"
+      LoadModule mpm_prefork_module libexec/apache2/mod_mpm_prefork.so
+      LoadModule php_module #{lib}/httpd/modules/libphp.so "#{identity}"
       <FilesMatch \\.(php|phar)$>
         SetHandler application/x-httpd-php
       </FilesMatch>
@@ -470,10 +411,10 @@ class TinyPhp < Formula
 
     (testpath/"httpd-fpm.conf").write <<~EOS
       #{main_config}
-        Mutex posixsem
-        LoadModule mpm_event_module libexec/apache2/mod_mpm_event.so
-        LoadModule proxy_module libexec/apache2/mod_proxy.so
-        LoadModule proxy_fcgi_module libexec/apache2/mod_proxy_fcgi.so
+      Mutex posixsem
+      LoadModule mpm_event_module libexec/apache2/mod_mpm_event.so
+      LoadModule proxy_module libexec/apache2/mod_proxy.so
+      LoadModule proxy_fcgi_module libexec/apache2/mod_proxy_fcgi.so
       <FilesMatch \\.(php|phar)$>
         SetHandler "proxy:fcgi://127.0.0.1:#{port_fpm}"
       </FilesMatch>

@@ -9,7 +9,7 @@ class Netwatch < Formula
   depends_on "bash"
 
   def install
-    inreplace "bin/netwatch", "/usr/local", prefix
+    inreplace bin/"netwatch", "/usr/local", prefix
 
     file = "bin/netwatch"
     chmod "ugo+x", buildpath/file
@@ -38,6 +38,6 @@ class Netwatch < Formula
   end
 
   test do
-    system "#{bin}/netwatch", "-h"
+    system bin/"netwatch", "-h"
   end
 end

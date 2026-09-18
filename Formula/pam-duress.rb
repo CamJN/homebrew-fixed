@@ -21,10 +21,12 @@ class PamDuress < Formula
     bin.install "bin/pam_test"
   end
 
-  def post_install
-    (etc/"duress.d").mkpath
-    touch (etc/"duress.d/.keepme")
-    chmod 0500, (etc/"duress.d")
+  def post_install_steps
+    [
+      [:mkdir, etc/"duress.d"],
+      [:touch, etc/"duress.d/.keepme"],
+      [:chmod, 0500, etc/"duress.d"],
+    ]
   end
 
   test do

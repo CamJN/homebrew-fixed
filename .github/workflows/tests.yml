@@ -48,8 +48,13 @@ jobs:
 
       - run: brew test-bot --only-setup
 
-      - run: brew test-bot --only-tap-syntax
+      # equivalent to: `brew test-bot --only-tap-syntax` at time of writing: 18 Sep 2026
+      - name: Check tap syntax
         continue-on-error: true
+        run: |
+          brew readall --aliases --os=all --arch=all camjn/fixed
+          brew style --except-cops=Style/DisableCopsWithinSourceCodeDirective camjn/fixed
+          brew audit --except=installed --tap=camjn/fixed
 
       - run: brew test-bot --only-formulae --root-url='https://ghcr.io/v2/camjn/fixed'
         if: github.event_name == 'pull_request'

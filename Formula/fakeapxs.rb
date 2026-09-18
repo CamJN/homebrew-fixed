@@ -8,7 +8,7 @@ class Fakeapxs < Formula
   head "https://github.com/CamJN/fakeapxs.git", branch: "main"
 
   # RUBOCOP: Disabled because homebrew is stupid
-  uses_from_macos "httpd" # rubocop:disable FormulaAudit/UsesFromMacos,Style/DisableCopsWithinSourceCodeDirective
+  uses_from_macos "httpd" # rubocop:disable FormulaAudit/UsesFromMacos
 
   def install
     inreplace "fakeapxs", "config_vars.mk >", "#{pkgshare}/config_vars.mk >"
