@@ -1,0 +1,22 @@
+#!/usr/bin/env -P /usr/local/bin:/opt/homebrew/bin bash
+# shellcheck shell=bash
+
+if [ $# -eq 0 ]; then
+    echo "You forgot to specify a formula" >&2
+    exit 255
+fi
+
+IFS='|'
+readarray -t pinned < <(brew ls --pinned | grep -Exe "$*")
+unset IFS
+
+readarray -t unpinned < <(printf '%s\n' "$@" "${pinned[@]}" | sort | uniq -u)
+
+if [ "${#unpinned[@]}" -gt 0 ]; then
+    brew reinstall --ignore-dependencies "${unpinned[@]}"
+fi
+if [ "${#pinned[@]}" -gt 0 ]; then
+    brew unpin "${pinned[@]}"
+    brew reinstall "${pinned[@]}"
+    brew pin "${pinned[@]}"
+fi
