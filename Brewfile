@@ -1,10 +1,8 @@
-tap "camjn/fixed", "https://github.com/CamJN/homebrew-fixed"
-if ENV["HOMEBREW_PHYSICAL_PROCESSOR"] == "arm64"
-  tap "openai/tools", "https://github.com/openai/homebrew-tools"
-end
-tap "getargv/tap", "https://github.com/getargv/homebrew-tap"
-tap "oven-sh/bun"
-tap "phusion/passenger-enterprise", "https://github.com/phusion/homebrew-passenger-enterprise"
+tap "camjn/fixed", "https://github.com/CamJN/homebrew-fixed", trusted: true
+tap "openai/tools", "https://github.com/openai/homebrew-tools", trusted: true if ENV["HOMEBREW_PHYSICAL_PROCESSOR"] == "arm64"
+tap "getargv/tap", "https://github.com/getargv/homebrew-tap", trusted: true
+tap "oven-sh/bun", "https://github.com/oven-sh/homebrew-bun", trusted: true
+tap "phusion/passenger-enterprise", "https://github.com/phusion/homebrew-passenger-enterprise", trusted: true
 
 # untap "homebrew/core"
 # untap "homebrew/bundle"
@@ -114,7 +112,6 @@ brew "xz"
 brew "yt-dlp"
 
 if ENV["HOMEBREW_PHYSICAL_PROCESSOR"] == "arm64"
-  mas "1Blocker", id: 1365531024
   mas "Keynote", id: 361285480
   mas "Numbers", id: 361304891
   mas "Pages", id: 361309726
@@ -123,6 +120,7 @@ if ENV["HOMEBREW_PHYSICAL_PROCESSOR"] == "arm64"
   mas "Xcode", id: 497799835
   # mas "Apple Configurator 2", id: 1037126344
 end
+mas "1Blocker", id: 1365531024
 
 cask_args appdir: "/Applications", language: "en-CA"
 
