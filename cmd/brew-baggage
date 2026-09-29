@@ -1,3 +1,4 @@
 #!/usr/bin/env -P /usr/local/bin:/opt/homebrew/bin bash
+# shellcheck shell=bash
 
 brew list --installed-as-dependency | xargs brew info --sizes | sort --sort=human-numeric --key=2

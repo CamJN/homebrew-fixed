@@ -1,8 +1,10 @@
 #!/usr/bin/env -P /usr/local/bin:/opt/homebrew/bin bash
+# shellcheck shell=bash
 
 if [ "$#" -ne 1 ]; then
     echo "version argument required" 2>&1
     exit 1
 fi
 
+# shellcheck disable=SC2016
 brew ruby -- -ne 'puts Formula.installed.select{|f|f.bottle_for_tag(Utils::Bottles::Tag.from_symbol($_.strip.to_sym)).nil?}.select{|f|Tab.for_formula(f).poured_from_bottle}.map(&:name)' <<< "$@"
