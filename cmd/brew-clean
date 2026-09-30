@@ -8,9 +8,9 @@ output='map({name:.name, installed:.installed | max_by(.time).time})[] | select(
 count=$(tr -dc '/' <<< "$HOMEBREW_CELLAR/" | wc -c)
 
 function label_to_pid(){
-    pid=$(launchctl print "gui/$UID/homebrew.mxcl.$1" | awk '/pid = /{print $NF}')
+    pid=$(launchctl print "gui/$UID/sh.brew.$1" | awk '/pid = /{print $NF}')
     if [ -z "$pid" ]; then
-        pid=$(launchctl print "system/homebrew.mxcl.$1" | awk '/pid = /{print $NF}')
+        pid=$(launchctl print "system/sh.brew.$1" | awk '/pid = /{print $NF}')
     fi
     echo "$pid"
 }
@@ -20,7 +20,7 @@ function pid_to_seconds_up(){
 }
 
 function was_restarted(){
-    pid=$(label_to_pid $1)
+    pid=$(label_to_pid "$1")
     seconds=$(pid_to_seconds_up "$pid")
     now=$(date '+%s')
     uptime=$(\bc -l <<< "scale=4; $now - $boottime")
