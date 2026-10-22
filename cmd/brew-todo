@@ -25,11 +25,20 @@ function desc {
     local name="${2##*/}"
     echo "$2"
     if [ "$type" = "formulae" ]; then
-        awk '$1 == "desc" {$1="";print $0}' "$(compgen -G "${HOMEBREW_PREFIX}/Cellar/${name}/*/.brew/${name}.rb" | head -1)" | tr -d '"' | sed -e 's/^ /\t/'
-    elif file="$(compgen -G "${HOMEBREW_PREFIX}/Caskroom/${name}/.metadata/*/*/Casks/${name}.json")"; then
-        jq -r '.desc' "$file" | sed -e 's/^/\t/'
+        local desc
+        desc=$(jq --arg name "$name" -r '.[$name]' ~/Library/Caches/Homebrew/descriptions.json)
+        if [ "null" = "$desc" ]; then
+            printf "\t%s\n" "$(awk '$1 == "desc" {$1="";print $0}' "$(compgen -G "${HOMEBREW_PREFIX}/Cellar/${name}/*/.brew/${name}.rb" | head -1)" | tr -d '"' | xargs)"
+        else
+            printf "\t%s\n" "$desc"
+        fi
     else
-        awk '$1 == "desc" {$1="";print $0}' "$(compgen -G "${HOMEBREW_PREFIX}/Caskroom/${name}/.metadata/*/*/Casks/${name}.rb")" | tr -d '"' | sed -e 's/^ /\t/'
+        desc=$(jq --arg name "$name" -r '.[$name][-1]' ~/Library/Caches/Homebrew/cask_descriptions.json)
+        if [ "null" = "$desc" ]; then
+            printf "\t%s\n" "$(awk '$1 == "desc" {$1="";print $0}' "$(compgen -G "${HOMEBREW_PREFIX}/Library/Taps/*/*/Casks/${name}.rb" | head -1)" | tr -d '"' | xargs)"
+        else
+            printf "\t%s\n" "$desc"
+        fi
     fi
 }
 
@@ -49,6 +58,6 @@ function show_outdated {
     jq --argjson descriptions "$descriptions" --arg type "$type" -r "$output" <<< "$outdated" | column -ts $'\t'
 }
 
-show_outdated formulae
+show_outdated "formulae"
 
 show_outdated casks
