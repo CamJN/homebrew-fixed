@@ -1,6 +1,6 @@
 cask "omlx" do
-  version "0.7.0"
-  sha256 '2e3bb06ac6ee7f50986ba1417e909d432ccd2be471db752a4a2d3b5651e3bce0'
+  version "0.7.2"
+  sha256 '0ceddaf7a8901d440bc88acb3e033b294ad4d1b45b57d02fb73833c839d270b9'
 
   url "https://github.com/jundot/omlx/releases/download/v#{version}/oMLX-#{version}-macos26-27.dmg"
 
