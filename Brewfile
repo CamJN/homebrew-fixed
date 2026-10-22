@@ -69,7 +69,7 @@ brew "oven-sh/bun/bun"
 brew "phusion/passenger-enterprise/passenger-enterprise"
 brew "pkgconf"
 brew "postgresql@18", link: true
-brew "python@3.14"
+brew "python@3.15"
 brew "rbenv"
 brew "rbenv-default-gems"
 brew "rustup"
@@ -132,6 +132,7 @@ cask "tower"
 if ENV["HOMEBREW_PHYSICAL_PROCESSOR"] == "arm64"
   # remove once lima's macos support improves
   brew "openai/tools/tart"
+  brew "darrylmorley/whatcable/whatcable-cli"
 else
   cask "1password@7" # 1password 8 is electron crap
 end
