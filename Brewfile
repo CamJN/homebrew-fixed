@@ -3,6 +3,7 @@ tap "openai/tools", "https://github.com/openai/homebrew-tools", trusted: true if
 tap "getargv/tap", "https://github.com/getargv/homebrew-tap", trusted: true
 tap "oven-sh/bun", "https://github.com/oven-sh/homebrew-bun", trusted: true
 tap "phusion/passenger-enterprise", "https://github.com/phusion/homebrew-passenger-enterprise", trusted: true
+tap "darrylmorley/whatcable", "https://github.com/darrylmorley/whatcable", trusted: true
 
 # untap "homebrew/core"
 # untap "homebrew/bundle"
