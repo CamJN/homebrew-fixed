@@ -250,8 +250,8 @@ class TinyPhp < Formula
     # but the php formula does not ship opcache.so.
     if_path_exists "php/{{version.major_minor}}/conf.d/ext-opcache.ini", base: :etc do
       inreplace "php/{{version.major_minor}}/conf.d/ext-opcache.ini",
-                /^\s*zend_extension\s*=.*$/,
-                ";\\0",
+                /^[\s;]*(zend_extension\s*=.*)$/,
+                ";\\1",
                 base: :etc
     end
   end

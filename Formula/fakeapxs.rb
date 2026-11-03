@@ -13,7 +13,6 @@ class Fakeapxs < Formula
   def install
     inreplace "fakeapxs", "config_vars.mk >", "#{pkgshare}/config_vars.mk >"
     inreplace buildpath/"libtool", "/usr/local", prefix
-    inreplace "apr-config", "/usr/local/opt/fakeapxs", opt_prefix
 
     ["apr-config", "apu-config", "fakeapxs"].each do |file|
       chmod "ugo+x", buildpath/file
