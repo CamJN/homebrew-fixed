@@ -1,8 +1,8 @@
 class Fakeapxs < Formula
   desc "Shim apxs for use with macOS versions after Sierra"
   homepage "https://github.com/CamJN/fakeapxs"
-  url "https://github.com/CamJN/fakeapxs/archive/refs/tags/v0.2.tar.gz"
-  sha256 "e27b6543dad983670dab64800182fd47c23e08800bad1ddb1c307eab9b29f803"
+  url "https://github.com/CamJN/fakeapxs/archive/refs/tags/v0.3.tar.gz"
+  sha256 "ad235cb5d17cb3f927990d1074bd64c3287a3ee2ad6acb3100f90e4023ad4b55"
   license "Apache-2.0"
   revision 1
   head "https://github.com/CamJN/fakeapxs.git", branch: "main"

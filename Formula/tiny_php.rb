@@ -24,10 +24,10 @@ class TinyPhp < Formula
     depends_on "re2c" => :build # required to generate PHP lexers
   end
 
+  depends_on "fakeapxs" => :build
   depends_on "pkgconf" => :build
   depends_on "argon2"
   depends_on "autoconf"
-  depends_on "fakeapxs"
   depends_on "gmp"
   depends_on "libpq"
   depends_on "libsodium"
