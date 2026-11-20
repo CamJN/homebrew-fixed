@@ -69,7 +69,7 @@ brew "openssl@4"
 brew "oven-sh/bun/bun"
 brew "phusion/passenger-enterprise/passenger-enterprise"
 brew "pkgconf"
-brew "postgresql@18", link: true
+brew "postgresql@19", link: true
 brew "python@3.15"
 brew "rbenv"
 brew "rbenv-default-gems"
