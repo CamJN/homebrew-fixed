@@ -34,12 +34,12 @@ class TinyPhp < Formula
   depends_on "libzip"
   depends_on "net-snmp"
   depends_on "oniguruma"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
   depends_on "unixodbc"
   depends_on "gd" => :recommended
   depends_on "freetds" => :optional
-  depends_on "icu4c@78" => :optional
+  depends_on "icu4c@79" => :optional
   depends_on "openldap" => :optional
 
   uses_from_macos "cyrus-sasl" => :build
@@ -69,7 +69,8 @@ class TinyPhp < Formula
 
   conflicts_with "php", because: "a better integrated php than HomeBrew provides"
 
-  # deny_network_access! [:build, :postinstall] # fake_apxs needs network access
+  # Allow network access during `:postinstall` and `:test` phases
+  # deny_network_access! :build # fake_apxs needs network access
 
   def install
     # buildconf is required due to system library linking bug patch
@@ -121,6 +122,7 @@ class TinyPhp < Formula
       # Each extension needs a direct reference to the sdk path or it won't find the headers
       headers_path = "=#{sdk_path}/usr"
       tidy_path = (MacOS.version >= :tahoe) ? headers_path : "=#{formula_opt_prefix("tidy-html5")}"
+      gettext_path = "=#{formula_opt_prefix("gettext")}"
     else
       ENV["BZIP_DIR"] = formula_opt_prefix("bzip2")
     end
@@ -146,6 +148,7 @@ class TinyPhp < Formula
       --enable-mbstring
       --enable-mysqlnd
       --enable-pcntl
+      --enable-pic
       --enable-phpdbg
       --enable-phpdbg-readline
       --enable-shmop
@@ -161,7 +164,7 @@ class TinyPhp < Formula
       --with-ffi
       --with-fpm-user=#{fpm_user}
       --with-fpm-group=#{fpm_group}
-      --with-gettext=#{formula_opt_prefix("gettext")}
+      --with-gettext#{gettext_path}
       --with-gmp=#{formula_opt_prefix("gmp")}
       --with-iconv#{headers_path}
       --with-layout=GNU
@@ -178,7 +181,6 @@ class TinyPhp < Formula
       --with-pdo-pgsql=#{formula_opt_prefix("libpq")}
       --with-pdo-sqlite
       --with-pgsql=#{formula_opt_prefix("libpq")}
-      --with-pic
       --with-snmp=#{formula_opt_prefix("net-snmp")}
       --with-sodium
       --with-sqlite3
@@ -190,7 +192,7 @@ class TinyPhp < Formula
     ]
     args << "--with-ldap=#{formula_opt_prefix("openldap")}" if build.with? "openldap"
     args << "--with-pdo-dblib=#{formula_opt_prefix("freetds")}" if build.with? "freetds"
-    args << (build.with?("icu4c@78") ? "--enable-intl" : "--disable-intl")
+    args << (build.with?("icu4c@79") ? "--enable-intl" : "--disable-intl")
 
     if build.with? "gd"
       args << "--enable-gd"
@@ -220,7 +222,7 @@ class TinyPhp < Formula
       s.gsub! %r{; ?extension_dir = "\./"}, "extension_dir = \"#{HOMEBREW_PREFIX}/lib/php/pecl/#{orig_ext_dir}\""
 
       # Use OpenSSL cert bundle
-      openssl = Formula["openssl@3"]
+      openssl = Formula["openssl@4"]
       s.gsub!(/; ?openssl\.cafile=/, "openssl.cafile = \"#{openssl.pkgetc}/cert.pem\"")
       s.gsub!(/; ?openssl\.capath=/, "openssl.capath = \"#{openssl.pkgetc}/certs\"")
     end
@@ -480,7 +482,7 @@ index 36c6e5e3e2..71b1a16607 100644
 +PHP_ARG_WITH([os-sdkpath],
 +  [for system SDK directory],
 +  [AS_HELP_STRING([--with-os-sdkpath=NAME],
-+    [Ignore system libraries and includes in NAME rather than /])],
++    [Ignore system libraries and use includes in NAME rather than /])],
 +  [],
 +  [no])
 +
