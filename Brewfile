@@ -37,6 +37,7 @@ brew "shellcheck"
 brew "superhtml"
 brew "typescript-language-server"
 brew "yaml-language-server"
+brew "actionlint"
 
 # docker
 brew "colima"
@@ -81,6 +82,11 @@ brew "wasm-pack"
 # passenger dev
 brew "gpgme"
 brew "wrk"
+brew "ansible"
+
+# heartwork dev
+brew "ghostscript"
+brew "vips"
 
 # general
 brew "awscli"
