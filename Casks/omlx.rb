@@ -1,24 +1,24 @@
-cask "omlx" do
-  version "0.8.7"
-  sha256 '61cf3c0fceaf49dd9e0c212b01eec222296379a932f7f8014a0f96d7fa3d6131'
+cask 'omlx' do
+  version '0.8.8'
+  sha256 'cfe85a3fd7f022ed467a80c406fa28447befdd90d72889a1d761f0ef5e4614de'
 
   url "https://github.com/jundot/omlx/releases/download/v#{version}/oMLX-#{version}-macos26-27.dmg"
 
-  name "oMLX"
-  desc "LLM inference server optimized for Apple Silicon"
-  homepage "https://github.com/jundot/omlx"
+  name 'oMLX'
+  desc 'LLM inference server optimized for Apple Silicon'
+  homepage 'https://github.com/jundot/omlx'
 
   depends_on macos: :tahoe
   depends_on arch: :arm64
 
-  cli_path = "oMLX.app/Contents/MacOS/omlx-cli"
-  plist_path = "{{caskroom_path}}/sh.brew.omlx.plist"
+  cli_path = 'oMLX.app/Contents/MacOS/omlx-cli'
+  plist_path = '{{caskroom_path}}/sh.brew.omlx.plist'
 
-  app "oMLX.app"
-  binary cli_path, target: "omlx"
+  app 'oMLX.app'
+  binary cli_path, target: 'omlx'
 
   postflight_steps do
-    mkdir_p "{{caskroom_path}}"
+    mkdir_p '{{caskroom_path}}'
     write_file plist_path, <<~PLIST
     <?xml version="1.0" encoding="UTF-8"?>
     <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
